@@ -1,7 +1,7 @@
 name: Build Windows EXEs (User App + Admin Keygen)
 
 on:
-   push:
+  push:
     branches:
       - main
     tags:
@@ -28,7 +28,7 @@ jobs:
         run: |
           $leaks = Get-ChildItem -Recurse -File -Filter "*secret_key*.json"
           if ($leaks) {
-            Write-Error "STOP: Phat hien tep khoa bi mat trong repo! Tuyet doi khong day admin_secret_key.json len GitHub."
+            Write-Error "STOP: Phat hien tep khoa bi mat trong repo!"
             exit 1
           }
 
@@ -38,15 +38,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Build App 1 — ChuanHoaGiaoAn_L96.exe (User App)
+      - name: Build App 1 - ChuanHoaGiaoAn_L96.exe
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --name "ChuanHoaGiaoAn_L96" --add-data "web;web" main.py
 
-      - name: Build App 2 — TaoMa_L96_Admin.exe (Admin Keygen App)
+      - name: Build App 2 - TaoMa_L96_Admin.exe
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name "TaoMa_L96_Admin" --paths "." --add-data "admin_tool\web;web" admin_tool\admin_main.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name "TaoMa_L96_Admin" --paths "." --add-data "admin_tool/web;web" admin_tool/admin_main.py
 
       - name: Package Separate Portable ZIPs
         shell: pwsh
