@@ -1,0 +1,74 @@
+name: Build Windows EXEs (User App + Admin Keygen)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Security Check (Ensure no Private Key in Repo)
+        shell: pwsh
+        run: |
+          $leaks = Get-ChildItem -Recurse -File -Filter "*secret_key*.json"
+          if ($leaks) {
+            Write-Error "STOP: Phat hien tep khoa bi mat trong repo! Tuyet doi khong day admin_secret_key.json len GitHub."
+            exit 1
+          }
+
+      - name: Install Dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build App 1 — ChuanHoaGiaoAn_L96.exe (User App)
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name "ChuanHoaGiaoAn_L96" --add-data "web;web" main.py
+
+      - name: Build App 2 — TaoMa_L96_Admin.exe (Admin Keygen App)
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name "TaoMa_L96_Admin" --paths "." --add-data "admin_tool\web;web" admin_tool\admin_main.py
+
+      - name: Package Separate Portable ZIPs
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/ChuanHoaGiaoAn_L96.exe", "README.md" -DestinationPath "ChuanHoaGiaoAn_L96_Portable.zip" -Force
+          Compress-Archive -Path "dist/TaoMa_L96_Admin.exe", "admin_tool/HUONG_DAN_ADMIN.txt" -DestinationPath "TaoMa_L96_Admin_Portable.zip" -Force
+
+      - name: Upload Build Artifacts (User App + Admin App)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChuanHoaGiaoAn_L96_Windows_Builds
+          path: |
+            dist/ChuanHoaGiaoAn_L96.exe
+            dist/TaoMa_L96_Admin.exe
+            ChuanHoaGiaoAn_L96_Portable.zip
+            TaoMa_L96_Admin_Portable.zip
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ChuanHoaGiaoAn_L96.exe
+            dist/TaoMa_L96_Admin.exe
+            ChuanHoaGiaoAn_L96_Portable.zip
+            TaoMa_L96_Admin_Portable.zip
+          fail_on_unmatched_files: true
