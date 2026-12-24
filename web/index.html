@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuẩn Hóa Giáo Án — Lữ đoàn 96</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --border: #d1d5db;
+      --word-blue: #185abd;
+      --word-blue-dark: #114594;
+      --word-blue-soft: #eff6ff;
+      --text: #111827;
+      --muted: #6b7280;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); font-size: 13px; display: flex; flex-direction: column; min-height: 100vh; }
+
+    header { background: var(--word-blue); color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    header h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+    header span { font-size: 11px; opacity: 0.88; display: block; margin-top: 1px; }
+    .pin-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11.5px; transition: 0.12s; }
+    .pin-btn:hover { background: rgba(255,255,255,0.26); }
+    .pin-btn.active { background: #fff; color: var(--word-blue); font-weight: 700; }
+
+    .wrap { padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px; }
+    .card-hd { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+
+    .word-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #dc2626; flex-shrink: 0; }
+    .dot.ok { background: #16a34a; }
+    .w-name { flex: 1; font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-sm { background: #fff; border: 1px solid var(--border); color: var(--text); padding: 4px 9px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 500; transition: 0.12s; }
+    .btn-sm:hover:not(:disabled) { border-color: var(--word-blue); color: var(--word-blue); background: var(--word-blue-soft); }
+    .btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pill-group { display: flex; gap: 4px; }
+    .pill-btn { background: #f9fafb; border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 4px; cursor: pointer; font-size: 10.5px; text-transform: none; font-weight: 600; }
+    .pill-btn:hover { border-color: var(--word-blue); color: var(--word-blue); }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .tab { text-align: center; padding: 6px; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); background: #f9fafb; transition: 0.12s; }
+    .tab.active { background: var(--word-blue-soft); border-color: var(--word-blue); color: var(--word-blue); }
+
+    .file-box { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .file-box.show { display: block; }
+    .file-list { margin-top: 5px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+    .blocks-row { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px dashed #e5e7eb; }
+    .block-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; padding: 5px 7px; display: flex; align-items: center; gap: 6px; font-size: 11.8px; font-weight: 600; cursor: pointer; }
+    .block-item:has(input:checked) { background: var(--word-blue-soft); border-color: #93c5fd; color: var(--word-blue-dark); }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+    .chk { display: flex; align-items: center; gap: 6px; font-size: 11.8px; cursor: pointer; color: #374151; }
+    .chk input, .block-item input { accent-color: var(--word-blue); cursor: pointer; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 365px; overflow-y: auto; padding-right: 2px; }
+    .p-wrap { position: relative; display: flex; }
+    .p-btn { width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; text-align: left; cursor: pointer; transition: 0.12s; }
+    .p-btn:hover:not(:disabled) { border-color: var(--word-blue); background: var(--word-blue-soft); }
+    .p-btn:disabled { opacity: 0.55; cursor: wait; }
+    .p-btn b { color: var(--word-blue-dark); font-size: 12.5px; display: block; padding-right: 16px; }
+    .p-btn span { color: var(--muted); font-size: 11px; display: block; margin-top: 1px; line-height: 1.25; }
+    .del-tpl { position: absolute; top: 4px; right: 5px; border: none; background: transparent; color: #9ca3af; font-size: 14px; line-height: 1; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+    .del-tpl:hover { background: #fee2e2; color: #dc2626; }
+
+    .status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 8px 10px; border-radius: 6px; background: #fff; border: 1px solid var(--border); color: var(--muted); word-break: break-word; }
+    .status-bar.ok { border-color: #86efac; background: #f0fdf4; color: var(--ok); }
+    .status-bar.err { border-color: #fca5a5; background: #fef2f2; color: var(--err); }
+    .open-dir-btn { display: none; flex-shrink: 0; background: #fff; border: 1px solid #86efac; color: var(--ok); padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600; }
+    .open-dir-btn.show { display: inline-block; }
+    .open-dir-btn:hover { background: #dcfce7; }
+
+    footer { text-align: center; font-size: 10.5px; color: var(--muted); padding: 6px; border-top: 1px solid var(--border); background: #fff; font-weight: 500; }
+
+    .lic-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.8px; }
+    .lic-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .lic-badge { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11.3px; background: var(--word-blue-soft); color: var(--word-blue-dark); border: 1px solid #bfdbfe; }
+    .lic-badge.low { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .lic-badge.zero { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .lic-badge.vip { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .lic-hwid { color: var(--muted); font-family: Consolas, monospace; font-size: 11.5px; }
+    .lic-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .btn-lic { background: var(--word-blue); color: #fff; border: 1px solid var(--word-blue); padding: 3px 9px; border-radius: 5px; cursor: pointer; font-size: 11.3px; font-weight: 600; }
+    .btn-lic:hover { background: var(--word-blue-dark); }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); align-items: center; justify-content: center; z-index: 999; padding: 14px; }
+    .modal-bg.show { display: flex; }
+    .modal-box { background: #fff; border-radius: 9px; width: 100%; max-width: 430px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); overflow: hidden; border: 1px solid var(--border); }
+    .modal-hd { background: var(--word-blue); color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13.5px; }
+    .modal-x { background: transparent; border: none; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+    .modal-bd { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; font-size: 12.2px; }
+    .hwid-card { background: #f8fafc; border: 1px dashed #93c5fd; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hwid-val { font-family: Consolas, monospace; font-size: 14px; font-weight: 700; color: var(--word-blue-dark); letter-spacing: 0.4px; }
+    .code-inp { width: 100%; min-height: 68px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-family: Consolas, monospace; font-size: 11.8px; resize: vertical; outline: none; }
+    .code-inp:focus { border-color: var(--word-blue); box-shadow: 0 0 0 2px rgba(24,90,189,0.14); }
+    .modal-msg { font-size: 11.8px; padding: 7px 9px; border-radius: 5px; display: none; }
+    .modal-msg.ok { display: block; background: #f0fdf4; border: 1px solid #86efac; color: var(--ok); }
+    .modal-msg.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: var(--err); }
+    .modal-ft { display: flex; justify-content: flex-end; gap: 7px; padding-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CHUẨN HÓA GIÁO ÁN — LỮ ĐOÀN 96</h1>
+      <span>Liên kết trực tiếp Microsoft Word • 100% Offline</span>
+    </div>
+    <button id="pinBtn" class="pin-btn" onclick="togglePin()" title="Ghim cửa sổ nổi bên cạnh Word">Ghim nổi</button>
+  </header>
+
+  <div class="lic-bar">
+    <div class="lic-left">
+      <span id="licBadge" class="lic-badge">Đang kiểm tra lượt...</span>
+      <span id="licHwid" class="lic-hwid" title="Mã máy duy nhất dùng để xin cấp thêm lượt">Mã máy: ...</span>
+    </div>
+    <div class="lic-actions">
+      <button class="btn-sm" onclick="copyMachineId()" title="Sao chép Mã máy gửi quản trị viên">Chép mã</button>
+      <button class="btn-lic" onclick="openLicenseModal()" title="Nhập Mã nạp thêm lượt từ quản trị viên">+ Nạp lượt</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="word-row">
+        <div id="wordDot" class="dot"></div>
+        <div id="wordName" class="w-name">Đang dò cửa sổ Microsoft Word...</div>
+        <button id="scanBtn" class="btn-sm" onclick="refreshWord()">Quét lại</button>
+      </div>
+      <div class="tabs">
+        <div id="tabWord" class="tab active" onclick="setMode('word')">File Word đang mở</div>
+        <div id="tabFile" class="tab" onclick="setMode('file')">Chọn file từ máy</div>
+      </div>
+      <div id="fileBox" class="file-box">
+        <button class="btn-sm" onclick="pickFiles()">Chọn file giáo án (.docx / .doc)</button>
+        <div id="fileList" class="file-list">Chưa chọn file nào.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span>3 khối chuẩn hóa độc lập</span>
+        <div class="pill-group">
+          <button class="pill-btn" onclick="selectPreset('all')" title="Chuẩn hóa đồng bộ cả Bìa, Phê duyệt và Nội dung">Đủ 3 khối</button>
+          <button class="pill-btn" onclick="selectPreset('body')" title="Chỉ chuẩn hóa Phần 1–2–3 (giữ nguyên Bìa/Phê duyệt gốc nếu có)">Chỉ Nội dung</button>
+        </div>
+      </div>
+      <div class="blocks-row">
+        <label class="block-item" title="Chuẩn Mẫu 1a Lữ đoàn 96 (tự giữ tên đơn vị, tên bài, họ tên nếu bìa gốc đã có)">
+          <input type="checkbox" id="optCover" /> 1. Trang Bìa
+        </label>
+        <label class="block-item" title="Chuẩn CV 1035/BTM-QH: 04 dòng mục 3a, 04 dòng mục 3b, 03 dòng Kết luận">
+          <input type="checkbox" id="optApproval" /> 2. Phê duyệt
+        </label>
+        <label class="block-item" title="Chuẩn hóa Phần 1, Phần 2, Phần 3 (bảo toàn 100% nội dung, bảng gộp & sơ đồ)">
+          <input type="checkbox" id="optContent" checked /> 3. Nội dung (P1–2–3)
+        </label>
+      </div>
+      <div class="checks">
+        <label class="chk" title="Chỉ đóng bảng mới khi Phần 2 gốc là văn bản thuần chưa có bảng">
+          <input type="checkbox" id="optTable" checked /> Đưa Phần 2 thuần vào bảng
+        </label>
+        <label class="chk" title="Chèn bảng 8 cột Kết quả kiểm tra nếu cuối bài chưa có">
+          <input type="checkbox" id="optPart3" checked /> Chèn bảng 8 cột KQKT
+        </label>
+        <label class="chk" title="Mặc định xuất ra file _ChuanHoa_... mới và luôn lưu bản gốc vào _Backup_GiaoAn">
+          <input type="checkbox" id="optOverwrite" /> Ghi đè file đang mở
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span>Chọn dạng giáo án cần chuẩn hóa (11 mẫu chuẩn)</span>
+        <button id="importBtn" class="btn-sm" onclick="importTemplate()" title="Trích xuất đề mục, bảng cột & lề trang từ file Word mẫu">+ Nạp mẫu Word</button>
+      </div>
+      <div id="btnGrid" class="grid"></div>
+    </div>
+
+    <div id="statusBox" class="status-bar">
+      <span id="statusText">Sẵn sàng. Mở file giáo án trong Word rồi bấm 1 nút dạng giáo án ở trên.</span>
+      <button id="openDirBtn" class="open-dir-btn" onclick="openLastFolder()">Mở thư mục</button>
+    </div>
+  </div>
+
+  <footer>Phạm Tiến Đạt From Nam Định With Love</footer>
+
+  <div id="licModal" class="modal-bg" onclick="if(event.target===this) closeLicenseModal()">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <span>Nạp thêm lượt sử dụng (Offline)</span>
+        <button class="modal-x" onclick="closeLicenseModal()" title="Đóng">×</button>
+      </div>
+      <div class="modal-bd">
+        <div><b>Bước 1:</b> Gửi <b>Mã máy</b> bên dưới cho quản trị viên để nhận Mã cấp thêm lượt:</div>
+        <div class="hwid-card">
+          <span id="modalHwid" class="hwid-val">L96-....-....</span>
+          <button class="btn-sm" onclick="copyMachineId()">Sao chép Mã máy</button>
+        </div>
+        <div><b>Bước 2:</b> Dán <b>Mã nạp lượt</b> nhận được vào ô dưới và bấm Kích hoạt:</div>
+        <textarea id="codeInput" class="code-inp" placeholder="Dán mã dạng L96-20-01-... vào đây"></textarea>
+        <div id="modalMsg" class="modal-msg"></div>
+        <div class="modal-ft">
+          <button class="btn-sm" onclick="closeLicenseModal()">Đóng</button>
+          <button id="activateBtn" class="btn-lic" onclick="submitLicenseCode()">Kích hoạt ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mode = "word", pinned = false, pinBusy = false, selectedFiles = [], isBusy = false, lastOutputPath = "", currentLicense = null;
+
+    function updateLicenseUI(lic) {
+      if (!lic) return;
+      currentLicense = lic;
+      const badge = document.getElementById("licBadge");
+      const hwidEl = document.getElementById("licHwid");
+      const modalHwid = document.getElementById("modalHwid");
+      hwidEl.textContent = `Mã máy: ${lic.machine_id}`;
+      modalHwid.textContent = lic.machine_id;
+      if (lic.unlimited) {
+        badge.className = "lic-badge vip";
+        badge.textContent = "Bản quyền Vĩnh viễn";
+      } else if (lic.remaining <= 0) {
+        badge.className = "lic-badge zero";
+        badge.textContent = "Hết lượt (0)";
+      } else if (lic.remaining <= 3) {
+        badge.className = "lic-badge low";
+        badge.textContent = `Còn lại: ${lic.remaining} lượt`;
+      } else {
+        badge.className = "lic-badge";
+        badge.textContent = `Còn lại: ${lic.remaining} lượt`;
+      }
+    }
+
+    function openLicenseModal(hintMsg = "") {
+      const m = document.getElementById("licModal");
+      const msg = document.getElementById("modalMsg");
+      if (hintMsg) {
+        msg.className = "modal-msg err";
+        msg.textContent = hintMsg;
+      } else {
+        msg.className = "modal-msg";
+        msg.textContent = "";
+      }
+      m.classList.add("show");
+      document.getElementById("codeInput").focus();
+    }
+
+    function closeLicenseModal() {
+      document.getElementById("licModal").classList.remove("show");
+    }
+
+    async function copyMachineId() {
+      const id = (currentLicense && currentLicense.machine_id) || "";
+      if (!id) return;
+      try {
+        await navigator.clipboard.writeText(id);
+        setStatus(`Đã sao chép Mã máy: ${id} — gửi mã này cho quản trị viên để nhận lượt mới.`, "ok");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = id;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setStatus(`Đã sao chép Mã máy: ${id}`, "ok");
+      }
+    }
+
+    async function submitLicenseCode() {
+      const inp = document.getElementById("codeInput");
+      const msg = document.getElementById("modalMsg");
+      const btn = document.getElementById("activateBtn");
+      const code = (inp.value || "").trim();
+      btn.disabled = true;
+      try {
+        const res = await window.pywebview.api.redeem_license_code(code);
+        if (res && res.license) updateLicenseUI(res.license);
+        if (res && res.ok) {
+          msg.className = "modal-msg ok";
+          msg.textContent = res.message || "Kích hoạt thành công!";
+          inp.value = "";
+          setStatus(res.message || "Đã nạp thêm lượt sử dụng!", "ok");
+        } else {
+          msg.className = "modal-msg err";
+          msg.textContent = (res && res.error) || "Mã không hợp lệ.";
+        }
+      } catch (e) {
+        msg.className = "modal-msg err";
+        msg.textContent = `Lỗi kiểm tra mã: ${e}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function setStatus(msg, cls = "", outPath = "") {
+      const box = document.getElementById("statusBox");
+      const txt = document.getElementById("statusText");
+      const dirBtn = document.getElementById("openDirBtn");
+      box.className = "status-bar" + (cls ? " " + cls : "");
+      txt.textContent = msg;
+      lastOutputPath = outPath || "";
+      dirBtn.classList.toggle("show", Boolean(lastOutputPath && cls === "ok"));
+    }
+
+    function setButtonsDisabled(disabled) {
+      isBusy = disabled;
+      document.querySelectorAll(".p-btn, #importBtn, #scanBtn").forEach(b => { b.disabled = disabled; });
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("tabWord").classList.toggle("active", m === "word");
+      document.getElementById("tabFile").classList.toggle("active", m === "file");
+      document.getElementById("fileBox").classList.toggle("show", m === "file");
+    }
+
+    function selectPreset(kind) {
+      document.getElementById("optCover").checked = (kind === "all");
+      document.getElementById("optApproval").checked = (kind === "all");
+      document.getElementById("optContent").checked = true;
+    }
+
+    async function togglePin() {
+      if (pinBusy) return;
+      pinBusy = true;
+      try {
+        const next = !pinned;
+        const res = await window.pywebview.api.toggle_on_top(next);
+        if (res && res.ok) {
+          pinned = next;
+          const b = document.getElementById("pinBtn");
+          b.classList.toggle("active", pinned);
+          b.textContent = pinned ? "Đang ghim" : "Ghim nổi";
+        }
+      } catch (e) {
+        setStatus(`Lỗi ghim nổi: ${e}`, "err");
+      } finally {
+        pinBusy = false;
+      }
+    }
+
+    function updateWordUI(w) {
+      if (!w) return;
+      document.getElementById("wordDot").classList.toggle("ok", !!w.connected);
+      document.getElementById("wordName").textContent = w.message || "Chưa kết nối Word";
+    }
+
+    async function refreshWord() {
+      if (isBusy) return;
+      try { updateWordUI(await window.pywebview.api.check_word_status()); } catch (e) {}
+    }
+
+    async function pickFiles() {
+      const res = await window.pywebview.api.pick_source_files();
+      selectedFiles = res.files || [];
+      document.getElementById("fileList").textContent = selectedFiles.length
+        ? `Đã chọn ${selectedFiles.length} file: ` + selectedFiles.map(f => f.split(/[\\/]/).pop()).join(", ")
+        : "Chưa chọn file nào.";
+    }
+
+    function getOptions() {
+      return {
+        include_cover: document.getElementById("optCover").checked,
+        include_approval: document.getElementById("optApproval").checked,
+        include_content: document.getElementById("optContent").checked,
+        convert_part2_table: document.getElementById("optTable").checked,
+        add_check_part3: document.getElementById("optPart3").checked,
+        overwrite_active: document.getElementById("optOverwrite").checked,
+      };
+    }
+
+    function renderButtons(builtin, custom) {
+      const grid = document.getElementById("btnGrid");
+      grid.innerHTML = "";
+      [...(builtin || []), ...(custom || [])].forEach(p => {
+        const wrap = document.createElement("div");
+        wrap.className = "p-wrap";
+
+        const btn = document.createElement("button");
+        btn.className = "p-btn";
+        const bEl = document.createElement("b");
+        bEl.textContent = p.short_name;
+        const sEl = document.createElement("span");
+        sEl.textContent = p.name;
+        btn.appendChild(bEl);
+        btn.appendChild(sEl);
+        btn.onclick = () => runNormalize(p.id, p.name);
+        wrap.appendChild(btn);
+
+        if (p.is_custom || String(p.id).startsWith("custom_")) {
+          const del = document.createElement("button");
+          del.className = "del-tpl";
+          del.title = "Xóa mẫu tùy chỉnh này";
+          del.textContent = "×";
+          del.onclick = async (ev) => {
+            ev.stopPropagation();
+            if (isBusy) return;
+            const r = await window.pywebview.api.delete_custom_template(p.id);
+            if (r && r.ok) {
+              renderButtons(r.builtin, r.custom);
+              setStatus(`Đã xóa nút mẫu: ${p.name}`);
+            }
+          };
+          wrap.appendChild(del);
+        }
+        grid.appendChild(wrap);
+      });
+    }
+
+    async function waitForTask() {
+      while (true) {
+        await new Promise(r => setTimeout(r, 280));
+        const st = await window.pywebview.api.poll_task();
+        if (!st.running && st.done) return st.result;
+      }
+    }
+
+    async function runNormalize(id, name) {
+      if (isBusy) return;
+      setButtonsDisabled(true);
+      setStatus(`Đang chuẩn hóa theo mẫu [${name}]... (Đã tự động sao lưu vào _Backup_GiaoAn)`);
+      try {
+        const start = mode === "word"
+          ? await window.pywebview.api.start_normalize_active(id, getOptions())
+          : await window.pywebview.api.start_normalize_files(selectedFiles, id, getOptions());
+        if (!start.ok) {
+          if (start.license) updateLicenseUI(start.license);
+          setStatus(`Lỗi: ${start.error || "Không thể bắt đầu"}`, "err");
+          if (start.quota_exceeded) openLicenseModal(start.error);
+        } else {
+          const res = await waitForTask();
+          if (res && res.license) updateLicenseUI(res.license);
+          if (res && res.ok) {
+            setStatus(`Hoàn tất! ${res.summary || ("Đã xuất: " + res.output_path)}`, "ok", res.output_path || "");
+            if (res.quota_exceeded) openLicenseModal(res.summary);
+          } else {
+            setStatus(`Lỗi: ${(res && res.error) || "Không thể xử lý"}`, "err");
+          }
+        }
+      } catch (e) {
+        setStatus(`Lỗi: ${e}`, "err");
+      } finally {
+        setButtonsDisabled(false);
+        refreshWord();
+      }
+    }
+
+    async function importTemplate() {
+      if (isBusy) return;
+      setButtonsDisabled(true);
+      setStatus("Đang chọn và trích xuất quy tắc từ file mẫu Word...");
+      try {
+        const start = await window.pywebview.api.import_custom_template();
+        if (start.cancelled) {
+          setStatus("Đã hủy chọn mẫu Word.");
+          return;
+        }
+        if (!start.ok) {
+          setStatus(`Lỗi nạp mẫu: ${start.error}`, "err");
+          return;
+        }
+        const res = start.started ? await waitForTask() : start;
+        if (res && res.ok) {
+          renderButtons(res.builtin, res.custom);
+          setStatus(`Đã trích xuất & lưu nút mẫu mới: ${res.profile.name}`, "ok");
+        } else {
+          setStatus(`Lỗi nạp mẫu: ${(res && res.error) || "Không đọc được file mẫu"}`, "err");
+        }
+      } catch (e) {
+        setStatus(`Lỗi nạp mẫu: ${e}`, "err");
+      } finally {
+        setButtonsDisabled(false);
+      }
+    }
+
+    async function openLastFolder() {
+      if (lastOutputPath) {
+        await window.pywebview.api.open_output_location(lastOutputPath);
+      }
+    }
+
+    window.addEventListener("pywebviewready", async () => {
+      const data = await window.pywebview.api.get_initial_data();
+      renderButtons(data.builtin, data.custom);
+      updateWordUI(data.word);
+      updateLicenseUI(data.license);
+    });
+  </script>
+</body>
+</html>

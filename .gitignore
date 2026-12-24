@@ -1,0 +1,15 @@
+# BAO MAT TUYET DOI: Khong bao gio day Khoa bi mat & Lich su cap ma len GitHub!
+admin_secret_key*.json
+*secret_key*.json
+lich_su_cap_ma.json
+QuanLyBanQuyen_L96_ADMIN/
+
+# Build & Python cache
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+*.log
+_Backup_GiaoAn/
+*.zip

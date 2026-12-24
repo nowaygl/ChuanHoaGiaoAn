@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Bản Quyền — Lữ đoàn 96 (ADMIN)</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --border: #d1d5db;
+      --blue: #185abd;
+      --blue-dark: #114594;
+      --blue-soft: #eff6ff;
+      --text: #111827;
+      --muted: #6b7280;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); font-size: 13px; display: flex; flex-direction: column; min-height: 100vh; }
+
+    header { background: linear-gradient(90deg, #114594, #185abd); color: #fff; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
+    header h1 { font-size: 14.5px; font-weight: 700; letter-spacing: 0.2px; }
+    header span { font-size: 11px; opacity: 0.9; display: block; margin-top: 1px; }
+    .hd-btns { display: flex; gap: 6px; align-items: center; }
+    .hd-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.38); color: #fff; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600; transition: 0.12s; }
+    .hd-btn:hover { background: rgba(255,255,255,0.28); }
+    .hd-btn.active { background: #fff; color: var(--blue-dark); }
+
+    .key-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 7px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .key-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #dc2626; flex-shrink: 0; }
+    .dot.ok { background: #16a34a; }
+    .key-badge { font-weight: 700; }
+    .key-badge.ok { color: var(--ok); }
+    .key-badge.err { color: var(--err); }
+    .key-path { color: var(--muted); font-family: Consolas, monospace; font-size: 11px; }
+
+    .wrap { padding: 11px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 11px; }
+    .stat-card small { display: block; font-size: 10.8px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-card b { display: block; font-size: 18px; color: var(--blue-dark); margin-top: 2px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 11px 13px; }
+    .card-hd { font-size: 11.2px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .form-grid { display: grid; grid-template-columns: 1.05fr 1.35fr 0.65fr; gap: 9px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    .inp { width: 100%; border: 1px solid var(--border); border-radius: 5px; padding: 6px 9px; font-size: 12.8px; outline: none; background: #fff; }
+    .inp.mono { font-family: Consolas, monospace; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(24,90,189,0.14); }
+
+    .quota-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .quota-row label { font-size: 11.8px; font-weight: 600; color: #374151; margin-right: 2px; }
+    .q-inp { width: 92px; }
+    .q-pill { background: var(--blue-soft); border: 1px solid #bfdbfe; color: var(--blue-dark); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11.8px; font-weight: 700; transition: 0.12s; }
+    .q-pill:hover { background: #dbeafe; border-color: var(--blue); }
+    .q-pill.vip { background: var(--ok-soft); border-color: #86efac; color: var(--ok); }
+    .q-pill.vip:hover { background: #dcfce7; }
+
+    .act-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-primary { background: var(--blue); color: #fff; border: 1px solid var(--blue); padding: 7px 15px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 700; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ok { background: var(--ok); color: #fff; border: 1px solid var(--ok); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 12.2px; font-weight: 600; }
+    .btn-ok:hover { background: #166534; }
+    .btn-sm { background: #fff; border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600; }
+    .btn-sm:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    .out-box { margin-top: 9px; width: 100%; min-height: 52px; border: 1px solid #bfdbfe; background: #f8fafc; border-radius: 6px; padding: 7px 9px; font-family: Consolas, monospace; font-size: 11.6px; color: #0f172a; resize: none; }
+    .status-msg { margin-top: 7px; font-size: 12px; padding: 6px 9px; border-radius: 5px; display: none; }
+    .status-msg.ok { display: block; background: var(--ok-soft); border: 1px solid #86efac; color: var(--ok); }
+    .status-msg.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: var(--err); }
+
+    .hist-card { flex: 1; display: flex; flex-direction: column; min-height: 210px; }
+    .hist-tools { display: flex; gap: 6px; align-items: center; }
+    .search-inp { width: 210px; padding: 4px 8px; font-size: 11.8px; }
+    .tbl-wrap { overflow: auto; flex: 1; max-height: 240px; border: 1px solid #e5e7eb; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.8px; }
+    th { position: sticky; top: 0; background: #f8fafc; text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; color: #4b5563; text-transform: uppercase; }
+    td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; cursor: pointer; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 11px; background: var(--blue-soft); color: var(--blue-dark); }
+    .tag.vip { background: var(--ok-soft); color: var(--ok); }
+    .code-cell { font-family: Consolas, monospace; font-size: 11px; color: #475569; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .del-btn { border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 14px; padding: 1px 5px; border-radius: 4px; }
+    .del-btn:hover { background: #fee2e2; color: #dc2626; }
+
+    footer { text-align: center; font-size: 10.5px; color: var(--muted); padding: 6px; border-top: 1px solid var(--border); background: #fff; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>QUẢN TRỊ BẢN QUYỀN — TẠO MÃ NẠP LƯỢT LỮ ĐOÀN 96</h1>
+      <span>Chữ ký số Ed25519 Offline • Chỉ dành riêng cho Quản trị viên</span>
+    </div>
+    <div class="hd-btns">
+      <button class="hd-btn" onclick="importKey()">Nạp khóa bí mật</button>
+      <button class="hd-btn" onclick="backupKey()">Sao lưu khóa</button>
+      <button id="pinBtn" class="hd-btn" onclick="togglePin()">Ghim nổi</button>
+    </div>
+  </header>
+
+  <div class="key-bar">
+    <div class="key-left">
+      <div id="keyDot" class="dot"></div>
+      <span id="keyBadge" class="key-badge err">Đang kiểm tra khóa bí mật...</span>
+      <span id="keyPath" class="key-path"></span>
+    </div>
+    <span id="pubInfo" class="key-path">Public Key: ...</span>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat-card"><small>Tổng máy đã cấp</small><b id="stMachines">0</b></div>
+      <div class="stat-card"><small>Tổng mã đã tạo</small><b id="stCodes">0</b></div>
+      <div class="stat-card"><small>Tổng lượt đã cấp</small><b id="stUses">0</b></div>
+      <div class="stat-card"><small>Máy Vĩnh viễn (VIP)</small><b id="stVip">0</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span>Cấp mã nạp lượt mới (khóa cứng theo Mã máy)</span>
+        <span id="hwidHint" style="text-transform:none;font-weight:600;color:var(--blue)"></span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Mã máy người dùng (L96-XXXX-XXXX)</label>
+          <input id="inpHwid" class="inp mono" placeholder="VD: L96-7A93-0A71" oninput="onHwidInput()" />
+        </div>
+        <div class="field">
+          <label>Tên người dùng / Đơn vị (để dễ quản lý)</label>
+          <input id="inpNote" class="inp" placeholder="VD: Đ/c Nam - Đại đội 2" />
+        </div>
+        <div class="field">
+          <label>Đợt cấp (tự tăng)</label>
+          <input id="inpSeq" class="inp mono" value="1" />
+        </div>
+      </div>
+
+      <div class="quota-row">
+        <label>Số lượt cấp thêm:</label>
+        <input id="inpQuota" class="inp mono q-inp" value="10" />
+        <button class="q-pill" onclick="setQuota('10')">+10 lượt</button>
+        <button class="q-pill" onclick="setQuota('20')">+20 lượt</button>
+        <button class="q-pill" onclick="setQuota('50')">+50 lượt</button>
+        <button class="q-pill" onclick="setQuota('100')">+100 lượt</button>
+        <button class="q-pill vip" onclick="setQuota('VIP')">Vĩnh viễn (VIP)</button>
+      </div>
+
+      <div class="act-row">
+        <button id="genBtn" class="btn-primary" onclick="doGenerate(false)">TẠO MÃ NẠP LƯỢT NGAY</button>
+        <button class="btn-ok" onclick="copyText(lastCode, 'Đã sao chép chuỗi Mã nạp lượt!')">Sao chép Mã</button>
+        <button class="btn-sm" onclick="copyText(lastZalo, 'Đã sao chép tin nhắn mẫu gửi Zalo!')">Sao chép tin nhắn Zalo</button>
+      </div>
+
+      <textarea id="outCode" class="out-box" readonly placeholder="Mã nạp lượt dạng L96-10-01-... sẽ hiện tại đây và tự động sao chép vào Clipboard"></textarea>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card hist-card">
+      <div class="card-hd">
+        <span>Lịch sử cấp mã (nhấn vào 1 dòng để chọn nhanh & cấp thêm đợt mới)</span>
+        <div class="hist-tools">
+          <input id="searchBox" class="inp search-inp" placeholder="Tìm theo tên hoặc mã máy..." oninput="renderHistory()" />
+          <button class="btn-sm" onclick="exportCsv()">Xuất Excel (.csv)</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Tên / Ghi chú</th>
+              <th>Mã máy</th>
+              <th>Đợt</th>
+              <th>Lượt</th>
+              <th>Mã đã cấp</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>Phạm Tiến Đạt From Nam Định With Love • Admin Keygen Console</footer>
+
+  <script>
+    let allHistory = [], lastCode = "", lastZalo = "", pinned = false, pinBusy = false;
+
+    function showMsg(text, ok = true) {
+      const el = document.getElementById("statusMsg");
+      el.className = "status-msg " + (ok ? "ok" : "err");
+      el.textContent = text;
+    }
+
+    function setQuota(v) {
+      document.getElementById("inpQuota").value = v;
+    }
+
+    function updateKeyUI(k) {
+      const dot = document.getElementById("keyDot");
+      const badge = document.getElementById("keyBadge");
+      const pathEl = document.getElementById("keyPath");
+      const pubEl = document.getElementById("pubInfo");
+      const genBtn = document.getElementById("genBtn");
+      pubEl.textContent = `Khóa công khai App: ${k.pub_short || "..."}`;
+      if (k && k.loaded && k.matches_app) {
+        dot.className = "dot ok";
+        badge.className = "key-badge ok";
+        badge.textContent = "Khóa bí mật hợp lệ & khớp 100% với App";
+        pathEl.textContent = "";
+        genBtn.disabled = false;
+      } else {
+        dot.className = "dot";
+        badge.className = "key-badge err";
+        badge.textContent = "Chưa nạp tệp khóa bí mật (admin_secret_key.json)";
+        pathEl.textContent = "→ Bấm 'Nạp khóa bí mật' ở góc trên";
+        genBtn.disabled = true;
+      }
+    }
+
+    function updateStats(st) {
+      if (!st) return;
+      document.getElementById("stMachines").textContent = st.total_machines || 0;
+      document.getElementById("stCodes").textContent = st.total_codes || 0;
+      document.getElementById("stUses").textContent = st.total_uses_granted || 0;
+      document.getElementById("stVip").textContent = st.total_vip || 0;
+    }
+
+    async function copyText(str, okMsg) {
+      if (!str) {
+        showMsg("Chưa có mã nào để sao chép.", false);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(str);
+        showMsg(okMsg, true);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showMsg(okMsg, true);
+      }
+    }
+
+    async function onHwidInput() {
+      const val = document.getElementById("inpHwid").value.trim().toUpperCase();
+      const hint = document.getElementById("hwidHint");
+      if (/^L96-[A-F0-9]{4}-[A-F0-9]{4}$/.test(val)) {
+        const r = await window.pywebview.api.get_next_seq(val);
+        document.getElementById("inpSeq").value = r.next_seq;
+        if (r.last_note && !document.getElementById("inpNote").value.trim()) {
+          document.getElementById("inpNote").value = r.last_note;
+        }
+        hint.textContent = r.prev_count > 0
+          ? `Máy cũ (đã cấp ${r.prev_count} đợt) • Gợi ý Đợt #${String(r.next_seq).padStart(2, "0")}`
+          : "Máy mới • Đợt #01";
+      } else {
+        hint.textContent = "";
+      }
+    }
+
+    async function doGenerate(allowDup) {
+      const hwid = document.getElementById("inpHwid").value.trim().toUpperCase();
+      const note = document.getElementById("inpNote").value.trim();
+      const quota = document.getElementById("inpQuota").value.trim().toUpperCase();
+      const seq = document.getElementById("inpSeq").value.trim();
+      const res = await window.pywebview.api.generate_code(hwid, quota, seq, note, !!allowDup);
+      if (!res.ok) {
+        if (res.duplicate_seq) {
+          document.getElementById("inpSeq").value = res.suggested_seq;
+          showMsg(res.error + " (Đã tự tăng ô Đợt — bấm Tạo lại ngay!)", false);
+        } else {
+          showMsg(res.error || "Không thể tạo mã.", false);
+        }
+        return;
+      }
+      lastCode = res.code;
+      lastZalo = res.zalo_text;
+      document.getElementById("outCode").value = res.code;
+      document.getElementById("inpSeq").value = res.next_seq;
+      allHistory = res.history || [];
+      updateStats(res.stats);
+      renderHistory();
+      await copyText(res.code, `Đã tạo & tự sao chép mã (${res.entry.quota}, Đợt #${String(res.entry.seq).padStart(2, "0")}) cho máy ${res.entry.hwid}!`);
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const tb = document.getElementById("histBody");
+      tb.innerHTML = "";
+      const list = allHistory.filter(r =>
+        !q ||
+        (r.note || "").toLowerCase().includes(q) ||
+        (r.hwid || "").toLowerCase().includes(q) ||
+        (r.code || "").toLowerCase().includes(q)
+      );
+      if (!list.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.style.textAlign = "center";
+        td.style.color = "#9ca3af";
+        td.style.padding = "14px";
+        td.textContent = "Chưa có lịch sử cấp mã nào.";
+        tr.appendChild(td);
+        tb.appendChild(tr);
+        return;
+      }
+      list.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.onclick = () => selectHistoryRow(r);
+
+        const tdTime = document.createElement("td");
+        tdTime.textContent = r.time || "";
+        const tdNote = document.createElement("td");
+        tdNote.textContent = r.note || "—";
+        const tdHwid = document.createElement("td");
+        tdHwid.style.fontFamily = "Consolas, monospace";
+        tdHwid.style.fontWeight = "700";
+        tdHwid.textContent = r.hwid || "";
+        const tdSeq = document.createElement("td");
+        tdSeq.textContent = `#${String(r.seq || 0).padStart(2, "0")}`;
+        const tdQuota = document.createElement("td");
+        const sp = document.createElement("span");
+        sp.className = "tag" + (String(r.quota).toUpperCase() === "VIP" ? " vip" : "");
+        sp.textContent = r.quota || "";
+        tdQuota.appendChild(sp);
+        const tdCode = document.createElement("td");
+        tdCode.className = "code-cell";
+        tdCode.title = r.code || "";
+        tdCode.textContent = r.code || "";
+
+        const tdDel = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.title = "Xóa dòng lịch sử này";
+        delBtn.textContent = "×";
+        delBtn.onclick = async (ev) => {
+          ev.stopPropagation();
+          const res = await window.pywebview.api.delete_history_item(r.id);
+          if (res && res.ok) {
+            allHistory = res.history || [];
+            updateStats(res.stats);
+            renderHistory();
+          }
+        };
+        tdDel.appendChild(delBtn);
+
+        tr.append(tdTime, tdNote, tdHwid, tdSeq, tdQuota, tdCode, tdDel);
+        tb.appendChild(tr);
+      });
+    }
+
+    async function selectHistoryRow(r) {
+      document.getElementById("inpHwid").value = r.hwid || "";
+      document.getElementById("inpNote").value = r.note || "";
+      lastCode = r.code || "";
+      lastZalo = `Mã cấp lượt (${r.quota}, Đợt #${String(r.seq).padStart(2, "0")}) cho máy ${r.hwid}:\n${r.code}`;
+      document.getElementById("outCode").value = lastCode;
+      await onHwidInput();
+      showMsg(`Đã chọn máy ${r.hwid} — tự gợi ý Đợt tiếp theo sẵn sàng cấp thêm lượt.`, true);
+    }
+
+    async function importKey() {
+      const res = await window.pywebview.api.import_secret_key();
+      if (res.cancelled) return;
+      if (res.ok) {
+        updateKeyUI(res.key);
+        showMsg(res.message, true);
+      } else {
+        showMsg(res.error || "Không nạp được tệp khóa.", false);
+      }
+    }
+
+    async function backupKey() {
+      const res = await window.pywebview.api.backup_secret_key();
+      if (res.cancelled) return;
+      showMsg(res.ok ? res.message : (res.error || "Không sao lưu được khóa."), !!res.ok);
+    }
+
+    async function exportCsv() {
+      const res = await window.pywebview.api.export_history_csv();
+      if (res.cancelled) return;
+      showMsg(res.ok ? res.message : (res.error || "Không xuất được CSV."), !!res.ok);
+    }
+
+    async function togglePin() {
+      if (pinBusy) return;
+      pinBusy = true;
+      try {
+        const next = !pinned;
+        const res = await window.pywebview.api.toggle_on_top(next);
+        if (res && res.ok) {
+          pinned = next;
+          const b = document.getElementById("pinBtn");
+          b.classList.toggle("active", pinned);
+          b.textContent = pinned ? "Đang ghim" : "Ghim nổi";
+        }
+      } finally {
+        pinBusy = false;
+      }
+    }
+
+    window.addEventListener("pywebviewready", async () => {
+      const data = await window.pywebview.api.get_initial_data();
+      updateKeyUI(data.key);
+      allHistory = data.history || [];
+      updateStats(data.stats);
+      renderHistory();
+    });
+  </script>
+</body>
+</html>

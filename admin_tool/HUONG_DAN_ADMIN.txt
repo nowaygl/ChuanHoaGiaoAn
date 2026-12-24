@@ -1,0 +1,19 @@
+HƯỚNG DẪN SỬ DỤNG APP QUẢN TRỊ TẠO MÃ (TaoMa_L96_Admin.exe)
+===========================================================
+
+1. AN TOÀN TUYỆT ĐỐI KHI ĐẨY LÊN GITHUB:
+   - Toàn bộ mã nguồn App Tạo Mã (admin_tool/) hoàn toàn KHÔNG chứa Khóa bí mật, nên đẩy lên GitHub (kể cả repo công khai) và build tự động bằng GitHub Actions hoàn toàn an toàn.
+   - Tệp khóa bí mật "admin_secret_key.json" đã được chặn sẵn trong .gitignore — TUYỆT ĐỐI KHÔNG tự tay tải tệp này lên GitHub hoặc gửi cho người khác.
+
+2. CÁCH NẠP KHÓA BÍ MẬT LẦN ĐẦU TRÊN MÁY CỦA BẠN:
+   - Tải TaoMa_L96_Admin.exe từ GitHub Releases (hoặc build bằng build_all.bat).
+   - Mở TaoMa_L96_Admin.exe -> bấm nút "Nạp khóa bí mật" ở góc trên bên phải -> chọn tệp admin_secret_key.json lưu trên máy bạn.
+   - App sẽ tự kiểm tra khớp 100% với Khóa công khai của phần mềm ChuanHoaGiaoAn_L96 và lưu bền vững tại:
+     %USERPROFILE%\.chuanhoa_giaoan_l96_admin\admin_secret_key.json
+     (từ các lần sau hoặc khi tải bản .exe mới từ GitHub về, App tự nhận khóa ngay không cần nạp lại).
+
+3. CẤP LƯỢT NHANH CHO NGƯỜI DÙNG:
+   - Nhận Mã máy (L96-XXXX-XXXX) từ người dùng -> dán vào ô Mã máy.
+   - Chọn gói lượt (+10, +20, +50, +100 hoặc Vĩnh viễn VIP) -> bấm "TẠO MÃ NẠP LƯỢT NGAY".
+   - Bấm "Sao chép Mã" hoặc "Sao chép tin nhắn Zalo" gửi lại cho người dùng.
+   - Có thể bấm "Xuất Excel (.csv)" để lưu sổ theo dõi toàn bộ máy đã cấp lượt.
